@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora ITCMD — DNA PPS</title>
+<style>
+/* ============================================================
+   CALCULADORA INTERATIVA DE ITCMD — DNA PPS  (versão EMBED/URL)
+   Hospedada para embutir no iFrame do Wix (modo "Endereço do site").
+   ------------------------------------------------------------
+   >> EDITAR ALÍQUOTAS: ver o objeto ALIQUOTAS_ITCMD no <script>.
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg-1:#3b3f9e; --bg-2:#5860c9; --bg-3:#6f78d6;
+  --ouro:#d9b44a;
+  --inv-bg:#7d7d80; --inv-bg-2:#6c6c70;
+  --plan-bg:#f3f3f5;
+  --texto-claro:#ffffff;
+  --campo-bg:rgba(255,255,255,.10);
+  --campo-bd:rgba(255,255,255,.28);
+  --font:"Poppins","Montserrat",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  background:linear-gradient(150deg,var(--bg-1) 0%,var(--bg-2) 60%,var(--bg-3) 100%);
+  min-height:100vh;
+}
+.itcmd-wrap{
+  font-family:var(--font);
+  background:transparent;
+  color:var(--texto-claro);
+  padding:clamp(26px,5vw,56px) clamp(16px,5vw,48px);
+  max-width:1080px; margin:0 auto;
+  -webkit-font-smoothing:antialiased;
+}
+.itcmd-head{ text-align:center; max-width:760px; margin:0 auto clamp(24px,4vw,38px) }
+.itcmd-head h2{ font-size:clamp(1.3rem,2.6vw,2rem); font-weight:600; line-height:1.25; letter-spacing:-.01em }
+.itcmd-head p{ margin-top:13px; font-size:clamp(.9rem,1.4vw,1rem); font-weight:400; color:rgba(255,255,255,.82); line-height:1.55 }
+
+.itcmd-form{ display:grid; grid-template-columns:1.2fr 1fr 1.2fr; gap:16px; margin:0 auto clamp(22px,3.5vw,32px); max-width:900px }
+.itcmd-field{display:flex;flex-direction:column;gap:8px;text-align:left}
+.itcmd-field label{ font-size:.82rem;font-weight:500;letter-spacing:.01em;color:rgba(255,255,255,.9) }
+.itcmd-field label small{display:block;font-weight:400;font-size:.72rem;color:rgba(255,255,255,.6);margin-top:2px}
+.itcmd-field input,.itcmd-field select{
+  width:100%; background:var(--campo-bg); border:1.5px solid var(--campo-bd); border-radius:12px;
+  padding:14px 16px; color:#fff; font-family:var(--font); font-size:1rem; font-weight:500; outline:none;
+  transition:border-color .18s ease,background .18s ease;
+}
+.itcmd-field input::placeholder{color:rgba(255,255,255,.5);font-weight:400}
+.itcmd-field input:focus,.itcmd-field select:focus{ border-color:var(--ouro); background:rgba(255,255,255,.16) }
+.itcmd-field select{appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:42px;
+}
+.itcmd-field select option{color:#1a1a1a}
+
+.itcmd-result{ display:grid;grid-template-columns:1fr 1fr; border-radius:18px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.30); max-width:900px;margin:0 auto }
+.col-head{ background:#0b0b0d;color:var(--ouro); text-align:center;font-weight:600;font-size:1.02rem; padding:18px 14px;letter-spacing:.01em }
+.col-body{padding:26px 22px 30px;min-height:250px;display:flex;flex-direction:column;gap:18px}
+.col-inv .col-body{background:linear-gradient(180deg,var(--inv-bg),var(--inv-bg-2));color:#fff}
+.col-plan .col-body{background:var(--plan-bg);color:#2b2b2b}
+.line{display:flex;flex-direction:column;gap:3px}
+.line .k{font-size:.8rem;font-weight:400;opacity:.85}
+.line .v{font-size:1.06rem;font-weight:600}
+.col-plan .line .v{color:#13693c}
+.divider{height:1px;background:rgba(255,255,255,.22);margin:2px 0}
+.col-plan .divider{background:rgba(0,0,0,.10)}
+.total{margin-top:auto}
+.total .k{font-size:.84rem;opacity:.9;font-weight:500}
+.total .v{font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+.col-inv .total .v{color:#fff}
+.col-plan .total .v{color:#0f7a43}
+
+.itcmd-economia{ max-width:900px;margin:22px auto 0; background:rgba(255,255,255,.10);
+  border:1.5px solid rgba(255,255,255,.22); border-radius:16px; padding:20px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap }
+.itcmd-economia .lbl{font-size:.95rem;font-weight:500;color:rgba(255,255,255,.88)}
+.itcmd-economia .big{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700;color:var(--ouro);letter-spacing:-.01em}
+.itcmd-economia .pct{font-size:.85rem;color:rgba(255,255,255,.7);font-weight:400}
+
+.itcmd-disclaimer{ max-width:900px;margin:22px auto 0; font-size:.76rem;line-height:1.55;
+  color:rgba(255,255,255,.62);text-align:center;font-weight:400 }
+
+@media (max-width:760px){
+  .itcmd-form{grid-template-columns:1fr;max-width:440px}
+  .itcmd-result{grid-template-columns:1fr;max-width:440px}
+  .col-inv{order:1}.col-plan{order:2}
+  .itcmd-economia{flex-direction:column;text-align:center;gap:6px}
+}
+</style>
+</head>
+<body>
+<div class="itcmd-wrap">
+  <div class="itcmd-head">
+    <h2>Simule quanto sua família pode economizar com Planejamento Patrimonial</h2>
+    <p>Informe o valor do patrimônio em imóveis e o estado para ver a estimativa de ITCMD no inventário tradicional comparada ao planejamento em vida.</p>
+  </div>
+
+  <div class="itcmd-form">
+    <div class="itcmd-field">
+      <label for="ufield-valor">Valor do patrimônio em imóveis<small>Valor de mercado dos bens</small></label>
+      <input id="ufield-valor" type="text" inputmode="numeric" placeholder="R$ 4.000.000,00" autocomplete="off" />
+    </div>
+    <div class="itcmd-field">
+      <label for="ufield-uf">Estado (UF)<small>Define a alíquota aplicada</small></label>
+      <select id="ufield-uf"></select>
+    </div>
+    <div class="itcmd-field">
+      <label for="ufield-dirpf">Valor declarado no IR / DIRPF<small>Opcional — base do planejamento</small></label>
+      <input id="ufield-dirpf" type="text" inputmode="numeric" placeholder="R$ 800.000,00 (opcional)" autocomplete="off" />
+    </div>
+  </div>
+
+  <div class="itcmd-result">
+    <div class="col col-inv">
+      <div class="col-head">Inventário tradicional</div>
+      <div class="col-body">
+        <div class="line"><span class="k">Base de cálculo (valor de mercado)</span><span class="v" id="inv-base">—</span></div>
+        <div class="line"><span class="k">Alíquota ITCMD aplicada</span><span class="v" id="inv-aliq">—</span></div>
+        <div class="divider"></div>
+        <div class="line total"><span class="k">ITCMD estimado</span><span class="v" id="inv-itcmd">—</span></div>
+      </div>
+    </div>
+    <div class="col col-plan">
+      <div class="col-head">Planejamento Patrimonial</div>
+      <div class="col-body">
+        <div class="line"><span class="k">Base de cálculo (valor declarado)</span><span class="v" id="plan-base">—</span></div>
+        <div class="line"><span class="k">Alíquota ITCMD aplicada</span><span class="v" id="plan-aliq">—</span></div>
+        <div class="divider"></div>
+        <div class="line total"><span class="k">ITCMD estimado</span><span class="v" id="plan-itcmd">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="itcmd-economia">
+    <span class="lbl">Economia estimada de ITCMD</span>
+    <div style="text-align:right">
+      <div class="big" id="eco-valor">—</div>
+      <div class="pct" id="eco-pct"></div>
+    </div>
+  </div>
+
+  <p class="itcmd-disclaimer">
+    Os valores apresentados são estimativas e podem variar conforme o estado, a estrutura patrimonial,
+    o valor declarado dos bens e a análise jurídica/contábil individual. Esta simulação não constitui
+    orientação tributária definitiva.
+  </p>
+</div>
+
+<script>
+/* ============================================================
+   >>>>> TABELA DE ALÍQUOTAS DE ITCMD (CAUSA MORTIS) <<<<<
+   Edite "aliquota" (em %) para ajustar cada estado.
+   "prog:true" = estado com alíquota PROGRESSIVA na lei; o valor
+   abaixo é uma alíquota representativa única (ajuste se quiser).
+   ============================================================ */
+const ALIQUOTAS_ITCMD = {
+  AC:{nome:"Acre",aliquota:4,prog:true}, AL:{nome:"Alagoas",aliquota:4,prog:false},
+  AP:{nome:"Amapá",aliquota:4,prog:false}, AM:{nome:"Amazonas",aliquota:2,prog:false},
+  BA:{nome:"Bahia",aliquota:8,prog:true}, CE:{nome:"Ceará",aliquota:6,prog:true},
+  DF:{nome:"Distrito Federal",aliquota:6,prog:true}, ES:{nome:"Espírito Santo",aliquota:4,prog:false},
+  GO:{nome:"Goiás",aliquota:4,prog:true}, MA:{nome:"Maranhão",aliquota:4,prog:false},
+  MT:{nome:"Mato Grosso",aliquota:4,prog:true}, MS:{nome:"Mato Grosso do Sul",aliquota:6,prog:false},
+  MG:{nome:"Minas Gerais",aliquota:5,prog:false}, PA:{nome:"Pará",aliquota:4,prog:false},
+  PB:{nome:"Paraíba",aliquota:8,prog:true}, PR:{nome:"Paraná",aliquota:4,prog:false},
+  PE:{nome:"Pernambuco",aliquota:5,prog:false}, PI:{nome:"Piauí",aliquota:4,prog:false},
+  RJ:{nome:"Rio de Janeiro",aliquota:8,prog:true}, RN:{nome:"Rio Grande do Norte",aliquota:4,prog:false},
+  RS:{nome:"Rio Grande do Sul",aliquota:6,prog:true}, RO:{nome:"Rondônia",aliquota:4,prog:true},
+  RR:{nome:"Roraima",aliquota:4,prog:false}, SC:{nome:"Santa Catarina",aliquota:8,prog:true},
+  SP:{nome:"São Paulo",aliquota:4,prog:false}, SE:{nome:"Sergipe",aliquota:4,prog:false},
+  TO:{nome:"Tocantins",aliquota:4,prog:true}
+};
+/* % padrão do valor de mercado usado como base do planejamento quando o DIRPF não é informado (0.20 = 20%) */
+const PERCENTUAL_BASE_PADRAO = 0.20;
+const UF_PADRAO = "MG";
+
+const fmtBRL = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const fmtPct = v => (Number.isInteger(v)? v : v.toFixed(1).replace(".",",")) + "%";
+const soDigitos = s => (s||"").replace(/\D/g,"");
+const paraNumero = s => { const d = soDigitos(s); return d ? parseInt(d,10)/100 : 0; };
+
+function aplicaMascara(el){
+  el.addEventListener("input",()=>{ const n = paraNumero(el.value); el.value = n>0 ? fmtBRL(n) : ""; calcular(); });
+}
+const selUF = document.getElementById("ufield-uf");
+Object.keys(ALIQUOTAS_ITCMD).sort((a,b)=>ALIQUOTAS_ITCMD[a].nome.localeCompare(ALIQUOTAS_ITCMD[b].nome,"pt-BR")).forEach(uf=>{
+  const o=document.createElement("option");
+  o.value=uf; o.textContent=`${ALIQUOTAS_ITCMD[uf].nome} (${uf}) — ${fmtPct(ALIQUOTAS_ITCMD[uf].aliquota)}`;
+  selUF.appendChild(o);
+});
+selUF.value = UF_PADRAO;
+const elValor=document.getElementById("ufield-valor"), elDirpf=document.getElementById("ufield-dirpf");
+aplicaMascara(elValor); aplicaMascara(elDirpf); selUF.addEventListener("change",calcular);
+
+function calcular(){
+  const mercado=paraNumero(elValor.value), dirpf=paraNumero(elDirpf.value), uf=selUF.value;
+  const aliqPct=ALIQUOTAS_ITCMD[uf].aliquota, aliq=aliqPct/100;
+  const set=(id,txt)=>document.getElementById(id).textContent=txt;
+  if(mercado<=0){ ["inv-base","inv-aliq","inv-itcmd","plan-base","plan-aliq","plan-itcmd","eco-valor"].forEach(id=>set(id,"—")); set("eco-pct",""); return; }
+  const basePlan = dirpf>0 ? dirpf : mercado*PERCENTUAL_BASE_PADRAO;
+  const itcmdInv=mercado*aliq, itcmdPlan=basePlan*aliq;
+  const economia=Math.max(itcmdInv-itcmdPlan,0);
+  const economiaPct=itcmdInv>0 ? (economia/itcmdInv*100) : 0;
+  set("inv-base",fmtBRL(mercado)); set("inv-aliq",fmtPct(aliqPct)); set("inv-itcmd",fmtBRL(itcmdInv));
+  set("plan-base",fmtBRL(basePlan)+(dirpf>0?"":" (estimado)")); set("plan-aliq",fmtPct(aliqPct)); set("plan-itcmd",fmtBRL(itcmdPlan));
+  set("eco-valor",fmtBRL(economia)); set("eco-pct",economiaPct>0?`redução de ${fmtPct(Math.round(economiaPct))} no ITCMD`:"");
+}
+elValor.value=fmtBRL(4000000); elDirpf.value=fmtBRL(800000); calcular();
+</script>
+</body>
+</html>
